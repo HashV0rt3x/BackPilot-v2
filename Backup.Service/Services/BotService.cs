@@ -188,8 +188,9 @@ public class BotService : IBotService
 
         try
         {
+            var baseUrl = _configuration["TelegramBot:BaseUrl"]?.TrimEnd('/') ?? "https://api.telegram.org";
             var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"https://api.telegram.org/bot{token}/getMe");
+            var response = await client.GetAsync($"{baseUrl}/bot{token}/getMe");
 
             if (!response.IsSuccessStatusCode)
             {

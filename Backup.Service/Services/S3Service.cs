@@ -16,8 +16,8 @@ public class S3Service
     public S3Service(IAmazonS3 s3Client, IConfiguration configuration, AppDbContext dbContext)
     {
         _s3Client = s3Client;
-        _bucketName = configuration["AWS:BucketName"];
-        _backupLimit = int.Parse(configuration["AWS:BackupLimit"]);
+        _bucketName = configuration["AWS:BucketName"] ?? throw new InvalidOperationException("AWS:BucketName is not configured");
+        _backupLimit = configuration.GetValue<int>("AWS:BackupLimit", 12);
         _dbContext = dbContext;
     }
 
