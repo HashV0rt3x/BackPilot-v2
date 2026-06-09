@@ -89,7 +89,7 @@ public static class DbSeeder
             {
                 FullName = "Admin User",
                 Email = "mainsec01@gmail.com",
-                Password = "tV0N2Oq4xCnPhciMVH",
+                Password = "wGV7AXqt5pvdHpuOEW5XwFrRwNLyXk",
                 RoleId = roleId
             };
 
