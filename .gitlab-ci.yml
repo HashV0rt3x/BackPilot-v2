@@ -1,0 +1,151 @@
+default:
+  image:
+    name: registry.uztelecom.uz/registry-internal/local-cache/kaniko-project/executor:debug
+    entrypoint: [""]
+
+stages:
+  - build_and_release
+  - test
+
+variables:
+  CONTAINER_BUILD_IMAGE: $RKE2/$CI_PROJECT_NAME/$CI_COMMIT_REF_NAME:v0.1.$CI_PIPELINE_IID
+  CONTAINER_RELEASE_IMAGE: $RKE2/$CI_PROJECT_NAME/$CI_COMMIT_REF_NAME:latest
+gitleaks:
+  stage: test
+  image:
+    name: zricethezav/gitleaks
+    entrypoint: [""]
+  tags: [rke2]
+  script:
+    - gitleaks detect --verbose --source . -f json -r gitleaks.json
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - gitleaks.json
+
+njsscan:
+  stage: test
+  image: python
+  before_script:
+    - pip3 install --upgrade njsscan
+  script:
+    # chiqariladigan fayl nomini to'g'riladim (oldin "ngsscan.sarif" deb ketgan)
+    - njsscan --exit-warning . --sarif -o njsscan.sarif
+  allow_failure: true
+  artifacts:
+    when: always    # "allways" yozilgan edi — to'g'rilandi
+    paths:
+      - njsscan.sarif
+
+semgrep:
+  stage: test
+  image: returntocorp/semgrep
+  variables:
+    SEMGREP_RULES: p/csharp
+  script:
+    - semgrep ci --json --output semgrep.json
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - semgrep.json
+
+upload_reports: 
+  stage: test 
+  image: python
+  needs: ["gitleaks","njsscan","semgrep"]
+  when: always
+  before_script:
+    - echo "192.168.69.140 dojo.utc.uz" >> /etc/hosts
+    - apt-get update && apt-get install -y curl
+    - curl -v http://dojo.utc.uz || true
+    - pip3 install requests
+  script:
+    - python3 upload-reports.py gitleaks.json
+    - python3 upload-reports.py njsscan.sarif
+    - python3 upload-reports.py semgrep.json
+  tags:
+    - rke2
+
+
+
+
+# Build_and_release
+
+prod-build-release:
+  stage: build_and_release
+  timeout: 3h
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "$CONTAINER_BUILD_IMAGE"
+      --destination "$CONTAINER_RELEASE_IMAGE"
+      --cache=true
+      --cache-repo="$RKE2/$CI_PROJECT_NAME/cache"
+  only:
+    - prod
+  tags:
+    - rke2
+
+dev-build-release:
+  stage: build_and_release
+  timeout: 3h
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/dev.Dockerfile"
+      --destination "$CONTAINER_BUILD_IMAGE"
+      --destination "$CONTAINER_RELEASE_IMAGE"
+      --cache=true
+      --cache-repo="$RKE2/$CI_PROJECT_NAME/cache"
+  only:
+    - dev
+  tags:
+    - rke2
+
+staging-build-release:
+  stage: build_and_release
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/staging.Dockerfile"
+      --destination "$CONTAINER_BUILD_IMAGE"
+      --destination "$CONTAINER_RELEASE_IMAGE"
+      --cache=true
+      --cache-repo="$RKE2/$CI_PROJECT_NAME/cache"
+  only:
+    - staging
+  tags:
+    - rke2
+
+# =========================
+# (Ixtiyoriy) To'liq Git Tarixi Scan — schedule uchun
+# =========================
+# GitLab Schedules orqali haftasiga 1 marta ishga tushiring
+gitleaks-full-history:
+  stage: test
+  image:
+    name: alpine:3.19
+    entrypoint: [""]
+  tags: [rke2]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+    - set -e
+    - apk add --no-cache curl tar jq git
+    - export GITLEAKS_VERSION=v8.18.4
+    - curl -sL https://github.com/gitleaks/gitleaks/releases/download/${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION#v}_linux_x64.tar.gz -o gitleaks.tar.gz
+    - tar -xzf gitleaks.tar.gz gitleaks && mv gitleaks /usr/local/bin/
+    - set +e
+    - gitleaks detect --source . --redact --report-format json --report-path gitleaks-full.json
+    - STATUS=$?
+    - set -e
+    - echo "Full history findings count:" && jq 'if type=="array" then length elif has("findings") then .findings|length else 0 end' gitleaks-full.json || true
+    - exit $STATUS
+  artifacts:
+    when: always
+    paths:
+      - gitleaks-full.json
+    expire_in: 14 days

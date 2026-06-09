@@ -1,0 +1,24 @@
+# --------------------
+# Build Stage
+# --------------------
+    FROM zricethezav/gitleaks
+    WORKDIR /path
+    
+    # Copy project files
+    COPY ./Backup/Backup.csproj ./Backup/
+    COPY ./Backup.Domain/Backup.Domain.csproj ./Backup.Domain/
+    COPY ./Backup.DataAccess/Backup.DataAccess.csproj ./Backup.DataAccess/
+    COPY ./Backup.Service/Backup.Service.csproj ./Backup.Service/
+    
+    # Restore dependencies
+    RUN dotnet restore ./Backup/Backup.csproj
+    
+    # Copy source code
+    COPY . .
+    
+    # --------------------
+    # Scan Stage
+    # --------------------
+    # Run gitleaks scan
+    RUN gitleaks detect --source . --verbose --redact
+    

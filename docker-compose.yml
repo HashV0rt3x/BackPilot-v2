@@ -1,0 +1,49 @@
+version: '3.9'
+
+services:
+  backup_app:
+    image: $CI_REGISTRY_IMAGE:prod
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      TZ: Asia/Tashkent
+    ports:
+      - '4001:4001'
+    depends_on:
+      - backup_postgres
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - mainnet
+    
+
+  backup_postgres:
+    ports:
+      - '5000:5432'
+    image: postgres:15.3-alpine
+    volumes:
+      - 'backup_data:/var/lib/postgresql/data'
+      - './db_init:/docker-entrypoint-initdb.d'
+    environment:
+      TZ: Asia/Tashkent
+      PGTZ: Asia/Tashkent
+      POSTGRES_DB: ERROR
+      POSTGRES_USER: ERROR
+      POSTGRES_PASSWORD: ERROR
+    networks:
+      - mainnet
+
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=Asia/Tashkent
+    command: --interval 300 --cleanup --label-enable
+    networks:
+      - mainnet
+
+volumes:
+  backup_data:
+networks:
+  mainnet:
