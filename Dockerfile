@@ -26,6 +26,7 @@ EXPOSE 4001
 
 # Install PostgreSQL 17 client
 RUN apt-get update && \
+    apt-get install -y --no-install-recommends wget gnupg && \
     wget -qO /etc/apt/trusted.gpg.d/pgdg.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc && \
     echo "deb http://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo $VERSION_CODENAME)-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update && \

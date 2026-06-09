@@ -11,16 +11,17 @@ public class TelegramNotificationService : ITelegramNotificationService
     private readonly ILogger<TelegramNotificationService> _logger;
     private readonly string? _adminBotToken;
     private readonly long? _adminChatId;
+    private readonly string? _baseUrl;
 
     public TelegramNotificationService(IConfiguration configuration, ILogger<TelegramNotificationService> logger)
     {
         _configuration = configuration;
         _logger = logger;
-        
-        // Admin bot for global notifications (system errors, startup, etc.)
+
         _adminBotToken = _configuration["TelegramBot:Token"];
+        _baseUrl = _configuration["TelegramBot:BaseUrl"];
+
         var adminChatIdString = _configuration["TelegramBot:ChatId"];
-        
         if (long.TryParse(adminChatIdString, out var adminChatId))
         {
             _adminChatId = adminChatId;
@@ -117,7 +118,7 @@ public class TelegramNotificationService : ITelegramNotificationService
             }
 
             var decryptedToken = AesEncryptionService.Decrypt(bot.Token, botKey);
-            var botClient = new TelegramBotClient(decryptedToken);
+            var botClient = CreateBotClient(decryptedToken);
 
             if (bot.Ids == null || !bot.Ids.Any())
             {
@@ -162,7 +163,7 @@ public class TelegramNotificationService : ITelegramNotificationService
 
         try
         {
-            var botClient = new TelegramBotClient(_adminBotToken!);
+            var botClient = CreateBotClient(_adminBotToken!);
             
             var severity = GetErrorSeverity(errorDetails.StatusCode);
             var icon = GetErrorIcon(errorDetails.StatusCode);
@@ -216,7 +217,7 @@ public class TelegramNotificationService : ITelegramNotificationService
 
         try
         {
-            var botClient = new TelegramBotClient(_adminBotToken!);
+            var botClient = CreateBotClient(_adminBotToken!);
             
             var notification = $"📢 <b>SYSTEM NOTIFICATION</b>\n\n" +
                              $"{message}\n\n" +
@@ -234,6 +235,16 @@ public class TelegramNotificationService : ITelegramNotificationService
         {
             _logger.LogError(ex, "Failed to send global notification");
         }
+    }
+
+    private TelegramBotClient CreateBotClient(string token)
+    {
+        if (!string.IsNullOrEmpty(_baseUrl))
+        {
+            var options = new TelegramBotClientOptions(token, _baseUrl);
+            return new TelegramBotClient(options);
+        }
+        return new TelegramBotClient(token);
     }
 
     private bool IsAdminConfigured()
