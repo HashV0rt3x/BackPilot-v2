@@ -1,0 +1,47 @@
+@page "/authchek"
+@attribute [Authorize]
+@inject IBotService BotService
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@using Backup.Service.DTOs.BotDtos
+@using Backup.Service.IServices
+@using Microsoft.AspNetCore.Authorization
+
+<h3>🤖 Botlar</h3>
+
+@if (bots == null)
+{
+    <p>Yuklanmoqda...</p>
+}
+else
+{
+    <ul>
+        @foreach (var bot in bots)
+        {
+            <li>@bot.BotName</li>
+        }
+    </ul>
+}
+
+@code {
+    private List<BotForViewDto>? bots;
+    private bool isFirstRender = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && isFirstRender)
+        {
+            isFirstRender = false;
+
+            var token = await JS.InvokeAsync<string>("localStorage.getItem", "auth_token");
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                Navigation.NavigateTo("/login", forceLoad: true);
+                return;
+            }
+
+            bots = await BotService.GetAllAsync();
+            StateHasChanged();
+        }
+    }
+}

@@ -1,0 +1,94 @@
+﻿@* @inherits LayoutComponentBase *@
+@* *@
+@* <!-- Top Navbar --> *@
+@* <nav class="navbar navbar-expand-lg navbar-dark bg-dark"> *@
+@*     <div class="container-fluid"> *@
+@*         <a class="navbar-brand" href=""> BackPilot</a> *@
+@*     </div> *@
+@* </nav> *@
+@* *@
+@* <div class="container-fluid"> *@
+@*     <div class="row flex-nowrap"> *@
+@*         <!-- Sidebar --> *@
+@*         <div class="col-auto col-md-3 col-xl-2 px-sm-2 px-0 bg-light shadow-sm min-vh-100 custom "> *@
+@*             <div class="d-flex flex-column align-items-sm-start px-3 pt-2 text-dark"> *@
+@*                 <h5 class="py-3">📂 Menu</h5> *@
+@*                 <ul class="nav nav-pills flex-column mb-sm-auto mb-0 align-items-start" id="menu"> *@
+@*                     <li class="nav-item w-100 mb-1"> *@
+@*                         <NavLink href="" Match="NavLinkMatch.All" class="nav-link text-dark" activeClass="active"> *@
+@*                             Dashboard *@
+@*                         </NavLink> *@
+@*                     </li> *@
+@*                     <li class="nav-item w-100 mb-1"> *@
+@*                         <NavLink href="Bots" class="nav-link text-dark" activeClass="active"> *@
+@*                             🤖 Botlar *@
+@*                         </NavLink> *@
+@*                     </li> *@
+@*                     <li class="nav-item w-100 mb-1"> *@
+@*                         <NavLink href="Auth" class="nav-link text-dark" activeClass="active"> *@
+@*                             🌦️ Weather *@
+@*                         </NavLink> *@
+@*                     </li> *@
+@*                 </ul> *@
+@*             </div> *@
+@*         </div> *@
+@* *@
+@*         <!-- Main Content --> *@
+@*         <div class="col py-4 px-4"> *@
+@*             @Body *@
+@*         </div> *@
+@*     </div> *@
+@* </div> *@
+@* *@
+@* <!-- Error UI --> *@
+@* <div id="blazor-error-ui" class="alert alert-danger position-fixed bottom-0 end-0 m-3 d-none" data-nosnippet> *@
+@*     <span>An unhandled error has occurred.</span> *@
+@*     <a href="." class="ms-2 text-decoration-underline">Reload</a> *@
+@*     <span class="ms-2 text-danger" onclick="document.getElementById('blazor-error-ui').classList.add('d-none')">🗙</span> *@
+@* </div>hop *@
+
+@inherits LayoutComponentBase
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+    <a class="navbar-brand fw-bold" href="">BackPilot</a>
+</nav>
+
+<!-- Layout -->
+<div class="container-fluid">
+    <div class="row flex-nowrap">
+        <!-- Sidebar -->
+        <div class="col-auto col-md-3 col-xl-2 bg-light sidebar shadow-sm min-vh-100 d-flex flex-column p-3">
+            <h5 class="fw-bold mb-4"><span>📂</span> Menu</h5>
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item mb-2">
+                    <NavLink href="" Match="NavLinkMatch.All" class="nav-link sidebar-link" activeClass="active">
+                        🏠 Dashboard
+                    </NavLink>
+                </li>
+                <li class="nav-item mb-2">
+                    <NavLink href="Bots" class="nav-link sidebar-link" activeClass="active">
+                        🤖 Botlar
+                    </NavLink>
+                </li>
+                <li class="nav-item mb-2">
+                    <NavLink href="Auth" class="nav-link sidebar-link" activeClass="active">
+                        🌦️ Weather
+                    </NavLink>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main content -->
+        <div class="col py-4 px-4">
+            @Body
+        </div>
+    </div>
+</div>
+
+<!-- Blazor error UI -->
+<div id="blazor-error-ui" class="alert alert-danger position-fixed bottom-0 end-0 m-3 d-none" data-nosnippet>
+    <span>An unhandled error has occurred.</span>
+    <a href="." class="ms-2 text-decoration-underline">Reload</a>
+    <span class="ms-2 text-danger" onclick="document.getElementById('blazor-error-ui').classList.add('d-none')">🗙</span>
+</div>

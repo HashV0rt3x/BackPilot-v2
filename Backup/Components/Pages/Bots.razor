@@ -1,0 +1,78 @@
+@page "/bots"
+@inject IBotService BotService
+@using Backup.Service.DTOs.BotDtos
+@using Backup.Service.IServices
+
+<PageTitle>Botlar</PageTitle>
+
+<div class="container my-5">
+    <h2 class="mb-4 text-center fw-bold">🤖 Botlar Ro'yxati</h2>
+
+    @if (bots == null)
+    {
+        <div class="alert alert-info text-center">
+            <div class="spinner-border text-primary me-2" role="status"></div>
+            <span>Yuklanmoqda...</span>
+        </div>
+    }
+    else if (!bots.Any())
+    {
+        <div class="alert alert-warning text-center">
+            Hech qanday bot topilmadi.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var bot in bots)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@bot.BotName</h5>
+                            <p class="card-text">
+                                <strong>ID:</strong> <span class="text-muted">@bot.Id</span><br />
+                                <strong>Token:</strong>
+                                <span class="d-inline-block text-truncate w-100" title="@bot.Token">@bot.Token</span><br />
+                                <strong>DatabaseCreation ID:</strong> <span class="text-muted">@bot.DatabaseCreationsId</span>
+                            </p>
+                            <hr />
+                            <p class="card-text">
+                                <strong>ID List:</strong><br />
+                                @if (bot.Ids != null && bot.Ids.Any())
+                                {
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var id in bot.Ids)
+                                        {
+                                            <span class="badge bg-secondary">@id</span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Yo‘q</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<BotForViewDto>? bots;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            bots = await BotService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ Botlarni olishda xatolik: {ex.Message}");
+        }
+    }
+}
